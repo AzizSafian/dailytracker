@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#f6f7f9;--card:#ffffff;--text:#1b1f24;--muted:#667085;--line:#e4e7ec;
+  --accent:#2563eb;--accent-text:#ffffff;--bad-bg:#fde8e6;--bad-text:#9b1c13;--good-bg:#e4f6ea;--good-text:#146c2e;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1216;--card:#1a1f26;--text:#eef1f5;--muted:#98a2b3;--line:#2b323c;
+    --accent:#60a5fa;--accent-text:#0b1220;--bad-bg:#3b1a17;--bad-text:#ffb4ab;--good-bg:#13301d;--good-text:#8ee3a6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1216;--card:#1a1f26;--text:#eef1f5;--muted:#98a2b3;--line:#2b323c;
+  --accent:#60a5fa;--accent-text:#0b1220;--bad-bg:#3b1a17;--bad-text:#ffb4ab;--good-bg:#13301d;--good-text:#8ee3a6;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:20px;margin:4px 0 12px}
+h2{font-size:15px;margin:0 0 8px;color:var(--muted);font-weight:600}
+.range{color:var(--muted);font-size:13px}
+.rem{font-size:64px;font-weight:800;line-height:1.05;margin:6px 0 0}
+.rem.bad{color:var(--bad-text)}
+.rem.good{color:var(--good-text)}
+.remlabel{font-size:15px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.totline{font-size:14px;color:var(--muted);margin:2px 0 8px}
+.status{border-radius:10px;padding:10px 12px;font-weight:600;margin-top:6px}
+.status.bad{background:var(--bad-bg);color:var(--bad-text)}
+.status.good{background:var(--good-bg);color:var(--good-text)}
+.banner{background:var(--bad-bg);color:var(--bad-text);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.banner button{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:4px 10px;font-size:13px}
+.row{display:flex;gap:8px}
+input{flex:1;min-width:0;font-size:18px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
+.add{font-size:16px;font-weight:600;padding:0 20px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-text)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.item:first-of-type{border-top:0}
+.item .t{color:var(--muted);font-size:13px}
+.del{background:none;border:0;color:var(--muted);font-size:18px;padding:4px 8px}
+.empty{color:var(--muted);font-size:14px}
+.closed{background:var(--bad-bg);color:var(--bad-text);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-weight:600;font-size:14px}
+input:disabled,button:disabled{opacity:.5}
+.nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.vl{font-weight:700;font-size:18px;margin:0 8px;text-align:right}
+.head{color:var(--muted);font-size:13px;font-weight:600}
+#info{flex:2}
+.lbl{margin-right:4px}
+details.more summary{cursor:pointer;color:var(--accent);padding:10px 0 4px;font-size:14px;font-weight:600}
+.more .item:first-of-type{border-top:1px solid var(--line)}
+.reset{margin-top:14px;display:flex;gap:8px}
+.reset button{font-size:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text)}
+.reset .clear.armed{background:var(--bad-bg);color:var(--bad-text);border-color:var(--bad-text);font-weight:600}
+.counter{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.crow{display:flex;justify-content:space-between;padding:2px 0;font-size:15px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+#barfill{height:100%;width:0;background:var(--accent)}
+.short{color:var(--bad-text);font-weight:600}
+.hist{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hist:first-of-type{border-top:0}
+</style>
+</head>
+<body>
+<main>
+  <h1>Daily Tracker</h1>
+  <div id="banner"></div>
+
+  <div class="card">
+    <h2>Current window</h2>
+    <div class="range" id="range"></div>
+    <div class="rem bad" id="rem">100</div>
+    <div class="remlabel" id="remlabel">remaining to reach 100</div>
+    <div class="totline">Total this window: <strong id="total">0</strong></div>
+    <div class="status" id="status"></div>
+    <div class="counter">
+      
+      <div class="crow"><span>700 count (all time)</span><strong id="call">0</strong></div>
+      <div class="bar"><div id="barfill"></div></div>
+      <div class="range" id="prog"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Add a number</h2>
+    <div class="closed" id="closed1" hidden>Entries are closed until 19:15 MYT.</div>
+    <div class="row">
+      <input id="num1" type="number" inputmode="decimal" step="any" placeholder="Number only">
+      
+      <button class="add" id="add1">Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Number entries</h2>
+    <div id="entries"></div>
+  </div>
+
+  <div class="card">
+    <h2>Add info with a number (deducts from 700 count)</h2>
+    <div class="closed" id="closed2" hidden>Entries are closed until 19:15 MYT.</div>
+    <div class="row">
+      <input id="info" type="text" placeholder="Info" maxlength="40" autocomplete="off">
+      <input id="num2" type="number" inputmode="decimal" step="any" placeholder="Number">
+      <button class="add" id="add2">Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Info entries</h2>
+    <div id="entries2"></div>
+  </div>
+
+  <div class="card">
+    <h2>History</h2>
+    <div id="history"></div>
+    <div class="reset"><button id="clear" class="clear">Delete all entries</button><button id="cancel" hidden>Cancel</button></div>
+  </div>
+</main>
+
+<script>
+const H = 3600000, TARGET = 100;
+const KEY = 'tracker-entries-v1', INSTALL = 'tracker-installed', DISMISSED = 'tracker-dismissed', NOTIFIED = 'tracker-notified';
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function set(k,v){ try { localStorage.setItem(k, v); } catch(e){} }
+
+let entries = [];
+try { entries = JSON.parse(get(KEY) || '[]'); } catch(e){ entries = []; }
+if (!get(INSTALL)) set(INSTALL, String(Date.now()));
+const installedAt = Number(get(INSTALL)) || Date.now();
+
+const round = x => Math.round(x * 100) / 100;
+
+// Malaysia time is UTC+8 all year. A window runs 19:15 -> 17:30 next day.
+// Entries made 17:30-19:15 count toward the window starting at 19:15 that day.
+function ws(ts){
+  const m = new Date(ts + 8*H);
+  let day = m.getUTCDate();
+  if (m.getUTCHours()*60 + m.getUTCMinutes() < 17*60 + 30) day -= 1;
+  return Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), day, 19, 15) - 8*H;
+}
+function fmt(ts){
+  const m = new Date(ts + 8*H);
+  const p = n => String(n).padStart(2,'0');
+  return m.getUTCDate() + ' ' + MON[m.getUTCMonth()] + ' ' + p(m.getUTCHours()) + ':' + p(m.getUTCMinutes());
+}
+function totalFor(start){
+  return round(entries.filter(e => !e.n && ws(e.t) === start).reduce((s,e) => s + e.v, 0));
+}
+// 17:30 MYT end of the most recent closed window, as an epoch time
+function lastClosedEnd(now){
+  const m = new Date(now + 8*H);
+  let end = Date.UTC(m.getUTCFullYear(), m.getUTCMonth(), m.getUTCDate(), 17, 30) - 8*H;
+  if (end > now) end -= 24*H;
+  return end;
+}
+
+function save(){ set(KEY, JSON.stringify(entries)); }
+
+// Entries are blocked from 17:30 to 19:15 MYT. Entries from 19:15 until 17:30 the next day are accepted.
+function isClosed(ts){
+  const m = new Date(ts + 8*H);
+  const mins = m.getUTCHours()*60 + m.getUTCMinutes();
+  return mins >= 17*60 + 30 && mins < 19*60 + 15;
+}
+
+const SHOW = 3;
+let moreOpen = { a: false, b: false };
+function listHtml(list, k){
+  if (!list.length) return '<div class="empty">No entries yet.</div>';
+  return rowsHtml(list.slice(0, SHOW)) + (list.length > SHOW ? '<details class="more" data-k="' + k + '"' + (moreOpen[k] ? ' open' : '') + '><summary>Show ' + (list.length - SHOW) + ' more</summary>' + rowsHtml(list.slice(SHOW)) + '</details>' : '');
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function rowsHtml(list){
+  return list.map(e => '<div class="item"><div class="nm">' + (e.n ? esc(e.n) + '<br>' : '') + '<span class="t">' + fmt(e.t) + '</span></div><div class="vl">' + e.v + '</div><button class="del" data-t="' + e.t + '" aria-label="Delete entry">✕</button></div>').join('');
+}
+
+// Running total toward 700: each time it reaches 700 that is +1, and it starts again from 0.
+// The running total carries forward across days: leftover below 700 is kept when a new window starts (19:15 MYT).
+// Extra above 700 also carries over (e.g. 800 -> count 1, running total 100).
+function stats(){
+  const sorted = entries.filter(e => !e.n).sort((a,b) => a.t - b.t);
+  const byWin = {};
+  let cum = 0, count = 0, curStart = null;
+  sorted.forEach(e => {
+    const s = ws(e.t);
+    curStart = s;
+    const before = Math.floor(cum / 700);
+    cum = round(cum + e.v);
+    const n = Math.floor(cum / 700) - before;
+    if (n > 0){ byWin[s] = (byWin[s] || 0) + n; count += n; }
+  });
+  const progress = round(cum - count * 700);
+  return { byWin, count, progress };
+}
+
+function render(){
+  const now = Date.now();
+  const cs = ws(now);
+  const total = totalFor(cs);
+  const remaining = round(TARGET - total);
+  const closed = isClosed(now);
+  ['closed1','closed2'].forEach(id => { document.getElementById(id).hidden = !closed; });
+  ['num1','add1','info','num2','add2'].forEach(id => { document.getElementById(id).disabled = closed; });
+  const remEl = document.getElementById('rem');
+  remEl.textContent = Math.max(0, remaining);
+  remEl.className = 'rem ' + (total < TARGET ? 'bad' : 'good');
+  document.getElementById('remlabel').textContent = total < TARGET ? 'remaining to reach ' + TARGET : 'target reached';
+
+  document.getElementById('range').textContent = fmt(cs) + ' to ' + fmt(cs + 22.25*H) + ' MYT';
+  document.getElementById('total').textContent = total;
+  const S = stats();
+  
+  const used = round(entries.filter(e => e.n).reduce((s,e) => s + e.v, 0));
+  document.getElementById('call').textContent = round(S.count - used);
+  document.getElementById('barfill').style.width = Math.min(100, S.progress / 700 * 100) + '%';
+  document.getElementById('prog').textContent = 'Running total: ' + S.progress + ' / 700 (left: ' + round(700 - S.progress) + ')';
+  const st = document.getElementById('status');
+  if (total < TARGET){
+    st.className = 'status bad';
+    st.textContent = 'Below the ' + TARGET + ' target';
+  } else {
+    st.className = 'status good';
+    st.textContent = 'Target reached (' + TARGET + ' or more)';
+  }
+
+  const cur = entries.slice().sort((a,b) => b.t - a.t);
+  document.getElementById('entries').innerHTML = listHtml(cur.filter(e => !e.n), 'a');
+  document.getElementById('entries2').innerHTML = listHtml(cur.filter(e => e.n), 'b');
+    
+    
+  document.querySelectorAll('details.more').forEach(d => d.addEventListener('toggle', () => { moreOpen[d.dataset.k] = d.open; }));
+  
+
+  const groups = {};
+  entries.forEach(e => { if (e.n) return; const s = ws(e.t); if (s !== cs) groups[s] = true; });
+  const starts = Object.keys(groups).map(Number).sort((a,b) => b - a);
+  document.getElementById('history').innerHTML = starts.length
+    ? starts.map(s => {
+        const t = totalFor(s);
+        return '<div class="hist"><span>' + fmt(s) + '</span><span class="' + (t < TARGET ? 'short' : '') + '">' + t + (t < TARGET ? ' (short ' + round(TARGET - t) + ')' : '') + (S.byWin[s] ? ' · +' + S.byWin[s] : '') + '</span></div>';
+      }).join('')
+    : '<div class="empty">Past windows will appear here.</div>';
+
+  checkClosed(now);
+}
+
+// Alert for the window that just closed at 17:30 MYT (shown while the app is open)
+function checkClosed(now){
+  const end = lastClosedEnd(now);
+  const start = end - 22.25*H;
+  const banner = document.getElementById('banner');
+  banner.innerHTML = '';
+  if (end <= installedAt) return;
+  const t = totalFor(start);
+  if (t >= TARGET) return;
+  if (get(NOTIFIED) !== String(start)){
+    set(NOTIFIED, String(start));
+    try {
+      if ('Notification' in window && Notification.permission === 'granted'){
+        new Notification('Below ' + TARGET, { body: 'Total ' + t + '. Remaining ' + round(TARGET - t) + '.' });
+      }
+    } catch(e){}
+  }
+  if (get(DISMISSED) === String(start)) return;
+  banner.innerHTML = '<div class="banner"><div><strong>Last window ended below ' + TARGET + '</strong><br>' + fmt(start) + ' window: total ' + t + ', short by ' + round(TARGET - t) + '.</div><button id="dismiss">Dismiss</button></div>';
+  document.getElementById('dismiss').onclick = () => { set(DISMISSED, String(start)); render(); };
+}
+
+function addEntry(numId, infoId){
+  if (isClosed(Date.now())){ render(); return; }
+  const input = document.getElementById(numId);
+  const v = parseFloat(input.value);
+  if (!isFinite(v)) return;
+  const info = infoId ? document.getElementById(infoId).value.trim().slice(0, 40) : '';
+  if (infoId && !info){ document.getElementById(infoId).focus(); return; }
+  entries.push({ t: Date.now(), v: round(v), n: info });
+  save();
+  input.value = '';
+  if (infoId) document.getElementById(infoId).value = '';
+  try {
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  } catch(e){}
+  render();
+}
+
+document.getElementById('add1').onclick = () => addEntry('num1', null);
+document.getElementById('add2').onclick = () => addEntry('num2', 'info');
+
+// Delete all entries: first tap arms the button, second tap confirms.
+const clearBtn = document.getElementById('clear'), cancelBtn = document.getElementById('cancel');
+function disarm(){ clearBtn.classList.remove('armed'); clearBtn.textContent = 'Delete all entries'; cancelBtn.hidden = true; }
+clearBtn.onclick = () => {
+  if (!clearBtn.classList.contains('armed')){
+    clearBtn.classList.add('armed');
+    clearBtn.textContent = 'Tap again to delete everything';
+    cancelBtn.hidden = false;
+    return;
+  }
+  entries = [];
+  save();
+  set(DISMISSED, String(lastClosedEnd(Date.now()) - 22.25*H));
+  disarm();
+  render();
+};
+cancelBtn.onclick = disarm;
+document.getElementById('num1').addEventListener('keydown', e => { if (e.key === 'Enter') addEntry('num1', null); });
+document.getElementById('num2').addEventListener('keydown', e => { if (e.key === 'Enter') addEntry('num2', 'info'); });
+document.querySelector('main').addEventListener('click', e => {
+  const b = e.target.closest('.del');
+  if (!b) return;
+  const t = Number(b.dataset.t);
+  entries = entries.filter(x => x.t !== t);
+  save();
+  render();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+setInterval(render, 30000);
+render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
